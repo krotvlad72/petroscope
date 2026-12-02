@@ -1,0 +1,21 @@
+name: Refresh weekly rig counts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 20 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: petroscope-rig-count
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/refresh_rigs.py
+      - name: Save the latest snapshot
+        run: |
+          git add data/weekly-rigs.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh weekly rig counts'
+          git push
