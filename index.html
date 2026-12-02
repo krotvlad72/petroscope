@@ -6,8 +6,8 @@
 <style>
 body{margin:0}.web{background:radial-gradient(ellipse at 50% 45%,#102329 0%,#070b10 65%);position:relative;width:100%;height:100svh;min-height:470px;overflow:hidden}.web canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.hud,.readout,.controls{position:absolute;background:#0b1118e8;border:1px solid #334249;border-radius:6px;padding:12px 16px}.hud{top:18px;left:18px;pointer-events:none}.hud b{color:#ffbf62;letter-spacing:.17em}.hud small{display:block;margin-top:5px}.readout{bottom:18px;left:18px;max-width:70vw}.controls{top:18px;right:18px;padding:4px}.controls button{border:0}.web a{color:#99e3d3}@media(max-width:600px){.hud{top:8px;left:8px}.controls{top:8px;right:8px}.hud small{display:none}}
 </style>
-<div class="web"><canvas id="network" aria-label="Interactive network of Permian and Halliburton data"></canvas><div class="hud"><b>PETROSCOPE</b><small>BASIN EXPLORER · 2025</small></div><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Overview</button><button id="plus" aria-label="Zoom in">+</button></div><div class="timeline"><div class="row"><strong>Basin timeline</strong><output id="stamp"></output></div><div class="row"><button id="play">Play</button><input id="scrub" aria-label="Month of 2025" type="range" min="0" max="11" value="0"></div><div id="basins"></div><details id="changes"><summary>What changed?</summary><p id="movements"></p></details></div><div class="readout"><span id="caption">Drag to pan · select a node</span> <a href="#dashboard">Metrics ↓</a></div></div>
-<main id="dashboard"><header><strong><i></i>PETROSCOPE</strong><small>US OILFIELD SERVICES</small></header><h1>Oilfield Services Atlas</h1><p class="intro">Permian Basin × Halliburton · Drilling activity and well completion economics</p>
+<div class="web"><canvas id="network" aria-label="Interactive network of Permian and Halliburton data"></canvas><div class="hud"><b>PETROSCOPE</b><small>BASIN EXPLORER · 2025</small></div><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Overview</button><button id="plus" aria-label="Zoom in">+</button></div><div class="timeline"><div class="row"><strong>Basin timeline</strong><output id="stamp"></output></div><div class="row"><button id="play">Play</button><input id="scrub" aria-label="Month of 2025" type="range" min="0" max="11" value="0"></div><div id="basins"></div><details id="changes"><summary>What changed?</summary><p id="movements"></p></details></div><div class="readout"><span id="caption">Drag to pan · select a node</span> <a href="#dashboard">Latest data ↓</a></div></div>
+<main id="dashboard"><section class="panel" style="padding:20px;margin-bottom:14px" id="latest"><h2>Latest weekly rig count</h2><div id="weekly-values" style="display:flex;flex-wrap:wrap;gap:12px"></div><p><small id="weekly-date"></small> · <a href="https://petroplanet.com/rig-count">Baker Hughes data via PetroPlanet</a></p><p><a href="https://www.halliburton.com/en/about-us/press-release/halliburton-announces-third-quarter-2026-results">Halliburton Q3 2026 results</a> · Completion and Production operating income: $457 million</p><small>The timeline below shows monthly averages. The weekly release reports Williston for the region that includes Bakken.</small></section><header><strong><i></i>PETROSCOPE</strong><small>US OILFIELD SERVICES</small></header><h1>Oilfield Services Atlas</h1><p class="intro">Permian Basin × Halliburton · Drilling activity and well completion economics</p>
 <div class="layout"><section class="panel"><div class="bar row"><b>Network map</b><label><small>Layer </small><select id="layer"><option value="all">All data</option><option value="rig">Rigs</option><option value="fin">Financials</option></select></label></div><div class="stage scroll"><svg id="map" viewBox="0 0 780 435" aria-label="Interactive metric network"></svg></div><div class="row time"><small>PERIOD / 2025</small><div id="quarters"></div></div></section>
 <aside class="panel" aria-live="polite"><small class="tag">NODE INSPECTOR</small><h2 id="title"></h2><small id="scope"></small><div id="value"></div><small id="unit"></small><svg id="spark" viewBox="0 0 280 72" aria-label="Trend in 2025"></svg><p id="detail"></p><a id="source" target="_blank" rel="noopener">View source ↗</a></aside></div>
 <div class="cards" id="cards"></div><div class="foot"><span>● 2025 archive</span><span>Select a node to explore its values and source</span></div><details><summary>How to read the map</summary><p>The left branch shows monthly average active rig counts from Baker Hughes, grouped by CommoVision. The right branch shows global quarterly results for Halliburton’s Completion and Production segment. Operating margin equals operating income divided by revenue. The central node groups these series for comparison. Permian-specific revenue is unavailable in this dataset.</p></details><p><a href="https://www.sec.gov/edgar/browse/?CIK=45012">Halliburton filings · SEC EDGAR</a></p></main>
@@ -140,4 +140,30 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
 $('play').onclick=()=>{if(timer){stop();return}if(period===11)selectBasin(selectedBasin,0);$('play').textContent='Pause';timer=setInterval(()=>{selectBasin(selectedBasin,period+1);if(period===11)stop()},1700)};
 $('scrub').oninput=e=>{stop();selectBasin(selectedBasin,+e.target.value)};
 setMonth(0);
+const weeklySeed={"date":"2026-11-25","source":"https://petroplanet.com/rig-count","basins":{"Permian":{"rigs":277,"change":0},"Eagle Ford":{"rigs":50,"change":0},"Williston":{"rigs":35,"change":0}}};
+const weeklyNames=['Permian','Eagle Ford','Williston'];
+function renderWeekly(snapshot){
+ const items=weeklyNames.map(name=>{
+  const { rigs,change }=snapshot.basins[name];
+  const card=document.createElement('div');
+  card.className='card panel';
+  const label=document.createElement('span');
+  label.textContent=name;
+  const value=document.createElement('b');
+  value.textContent=rigs+' rigs';
+  const delta=document.createElement('small');
+  delta.textContent=change===0?'Unchanged vs previous release':(change>0?'+':'')+change+' vs previous release';
+  card.append(label,value,delta);
+  return card;
+ });
+ $('weekly-values').replaceChildren(...items);
+ $('weekly-date').textContent='Week ending '+snapshot.date;
+}
+renderWeekly(weeklySeed);
+fetch('https://raw.githubusercontent.com/krotvlad72/petroscope/main/data/weekly-rigs.json',{cache:'no-store'})
+ .then(response=>{if(!response.ok)throw Error('Rig data unavailable');return response.json()})
+ .then(snapshot=>{
+  if(/^\d{4}-\d{2}-\d{2}$/.test(snapshot.date)&&snapshot.date>=weeklySeed.date&&weeklyNames.every(name=>Number.isSafeInteger(snapshot.basins?.[name]?.rigs)&&snapshot.basins[name].rigs>=0&&Number.isSafeInteger(snapshot.basins[name].change)))renderWeekly(snapshot);
+ })
+ .catch(()=>{});
 </script></html>
