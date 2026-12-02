@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petroscope · Basin Explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090c10;color:#e3e7ed;font:14px Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:1800px;margin:auto;padding:0 clamp(12px,3vw,54px) 25px}header,.row,.foot,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #30343c;padding:18px 0}header strong{letter-spacing:.18em;font:700 19px monospace}header i{display:inline-block;width:15px;height:15px;background:#ffb346;transform:rotate(45deg);margin-right:12px}.mono,small,button,select,.foot{font:12px ui-monospace,Menlo,monospace}.dim,small,.foot{color:#96a1af}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;margin:28px 0 7px}p{line-height:1.55}.intro{margin:0 0 22px;color:#a6aeb9}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,28%);gap:12px}.panel{border:1px solid #303640;background:#0d1117;border-radius:7px;overflow:hidden}.bar{padding:14px 18px;border-bottom:1px solid #2b3038}.tag{color:#ffc270}.stage{position:relative;background:radial-gradient(ellipse at 42% 52%,#1b1b20,transparent 58%),radial-gradient(#30343b 1px,transparent 1px);background-size:auto,16px 16px}.stage svg{width:100%;height:auto;display:block;min-height:320px}.edge{fill:none;stroke-width:1.25;opacity:.57}.pulse{fill:none;stroke-width:2;stroke-dasharray:3 160;animation:travel 6s linear infinite;opacity:.9;pointer-events:none}@keyframes travel{to{stroke-dashoffset:-326}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}g.node{cursor:pointer;outline:none}g.node:hover text,g.node:focus text{fill:white;text-decoration:underline}svg text{font:11px ui-monospace,Menlo,monospace}aside{padding:20px}aside h2{font-size:23px;margin:16px 0 4px}#value{font:500 clamp(30px,4vw,52px) ui-monospace,monospace;color:#ffd295;letter-spacing:-.07em;margin:16px 0 4px}#detail{color:#bbc4ce;min-height:46px}a{color:#94dbd0;text-underline-offset:4px}button,select{cursor:pointer;background:#131922;border:1px solid #39424f;border-radius:4px;color:#c5ceda;padding:8px}button[aria-pressed=true]{color:#ffcb80;border-color:#a47b44;background:#2c2319}button:hover,select:hover{border-color:#b5aba1}.time{padding:13px 18px;border-top:1px solid #2b3038;flex-wrap:wrap}.time div{display:flex;gap:6px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.card{padding:17px;text-align:left;background:#10151c}.card b{display:block;font:24px ui-monospace,monospace;margin:10px 0}.card span{color:#aab2bd}.foot{padding-top:17px;flex-wrap:wrap}.scroll{overflow:auto}#spark{width:100%;height:72px}details{margin-top:16px;color:#abb4bd}summary{cursor:pointer} @media(max-width:800px){.layout{grid-template-columns:1fr}.stage svg{min-width:640px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between;gap:8px}.card b{font-size:19px}.foot{font-size:11px}}
+ .timeline{position:absolute;bottom:55px;left:18px;width:min(410px,calc(100% - 36px));padding:13px 15px;background:#0b141df2;border:1px solid #35444e;border-radius:7px}.timeline .row{margin-bottom:7px}.timeline input{flex:1;accent-color:#ffc074}.timeline output{font:13px monospace;color:#ffc074}.timeline details{margin-top:8px}.timeline p{margin:6px 0}.timeline #basins{display:flex;gap:4px}.timeline #basins button{flex:1}.controls{z-index:2}@media(max-width:600px){.readout{bottom:4px;padding:4px;font-size:11px}.timeline{bottom:35px}.web canvas{height:82%}} </style>
+<style>
+body{margin:0}.web{background:radial-gradient(ellipse at 50% 45%,#102329 0%,#070b10 65%);position:relative;width:100%;height:100svh;min-height:470px;overflow:hidden}.web canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.hud,.readout,.controls{position:absolute;background:#0b1118e8;border:1px solid #334249;border-radius:6px;padding:12px 16px}.hud{top:18px;left:18px;pointer-events:none}.hud b{color:#ffbf62;letter-spacing:.17em}.hud small{display:block;margin-top:5px}.readout{bottom:18px;left:18px;max-width:70vw}.controls{top:18px;right:18px;padding:4px}.controls button{border:0}.web a{color:#99e3d3}@media(max-width:600px){.hud{top:8px;left:8px}.controls{top:8px;right:8px}.hud small{display:none}}
+</style>
+<div class="web"><canvas id="network" aria-label="Interactive network of Permian and Halliburton data"></canvas><div class="hud"><b>PETROSCOPE</b><small>BASIN EXPLORER · 2025</small></div><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Overview</button><button id="plus" aria-label="Zoom in">+</button></div><div class="timeline"><div class="row"><strong>Basin timeline</strong><output id="stamp"></output></div><div class="row"><button id="play">Play</button><input id="scrub" aria-label="Month of 2025" type="range" min="0" max="11" value="0"></div><div id="basins"></div><details id="changes"><summary>What changed?</summary><p id="movements"></p></details></div><div class="readout"><span id="caption">Drag to pan · select a node</span> <a href="#dashboard">Metrics ↓</a></div></div>
+<main id="dashboard"><header><strong><i></i>PETROSCOPE</strong><small>US OILFIELD SERVICES</small></header><h1>Oilfield Services Atlas</h1><p class="intro">Permian Basin × Halliburton · Drilling activity and well completion economics</p>
+<div class="layout"><section class="panel"><div class="bar row"><b>Network map</b><label><small>Layer </small><select id="layer"><option value="all">All data</option><option value="rig">Rigs</option><option value="fin">Financials</option></select></label></div><div class="stage scroll"><svg id="map" viewBox="0 0 780 435" aria-label="Interactive metric network"></svg></div><div class="row time"><small>PERIOD / 2025</small><div id="quarters"></div></div></section>
+<aside class="panel" aria-live="polite"><small class="tag">NODE INSPECTOR</small><h2 id="title"></h2><small id="scope"></small><div id="value"></div><small id="unit"></small><svg id="spark" viewBox="0 0 280 72" aria-label="Trend in 2025"></svg><p id="detail"></p><a id="source" target="_blank" rel="noopener">View source ↗</a></aside></div>
+<div class="cards" id="cards"></div><div class="foot"><span>● 2025 archive</span><span>Select a node to explore its values and source</span></div><details><summary>How to read the map</summary><p>The left branch shows monthly average active rig counts from Baker Hughes, grouped by CommoVision. The right branch shows global quarterly results for Halliburton’s Completion and Production segment. Operating margin equals operating income divided by revenue. The central node groups these series for comparison. Permian-specific revenue is unavailable in this dataset.</p></details><p><a href="https://www.sec.gov/edgar/browse/?CIK=45012">Halliburton filings · SEC EDGAR</a></p></main>
+<script>
+const $=id=>document.getElementById(id);
+const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const rig=[302.2,304,299.2,289.5,282,271.8,262.8,256.2,253.6,250.5,252.2,248];
+const revenue=[3120,3171,3223,3268],profit=[531,513,514,570];
+const finance='https://halliburton.gcs-web.com/static-files/96cb0e06-f0c6-4801-917a-c8f5eeefe4f1#page=24';
+const series={
+rig:{name:'Permian rigs',unit:'active rigs · monthly average',scope:'Permian Basin · US',data:rig,color:'#69d8ba',url:'https://commovision.com/oil-gas/area/permian/'},
+revenue:{name:'Revenue',unit:'USD millions',data:revenue,color:'#66d6f1'},
+profit:{name:'Operating income',unit:'USD millions',data:profit,color:'#f48daf'},
+margin:{name:'Operating margin',unit:'% of revenue',data:profit.map((v,i)=>100*v/revenue[i]),color:'#bf9bff'}};
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:1});
+let quarter=3,metric='rig',month=11;
+function inspect(key,index){metric=key;if(key==='rig'){month=index;quarter=Math.floor(index/3)}else{quarter=index;month=index*3+2}render()}
+function line(x,y,u,v,color,lit){const d='M'+x+' '+y+' C'+(x+(u-x)*.47)+' '+y+' '+(x+(u-x)*.54)+' '+v+' '+u+' '+v;return '<path class="edge" stroke="'+color+'" d="'+d+'"/>'+(lit?'<path class="pulse" stroke="'+color+'" d="'+d+'"/>':'')}
+function node(x,y,label,color,action,left=false,large=false){return '<g class="node" role="button" tabindex="0" aria-label="'+label+'" data-action="'+action+'" transform="translate('+x+' '+y+')"><title>'+label+'</title><rect x="'+(left?-124:-8)+'" y="-11" width="135" height="22" fill="transparent"/><circle r="'+(large?7:4)+'" fill="'+color+'"/><text x="'+(left?-10:11)+'" y="4" text-anchor="'+(left?'end':'start')+'" fill="'+color+'">'+label+'</text></g>'}
+function render(){
+const layer=$('layer').value,s=series[metric],i=metric==='rig'?month:quarter;
+let wires='',nodes='',amber='#ffba61';
+if(layer!=='fin'){
+rig.forEach((v,j)=>{const y=36+j*32,c=Math.floor(j/3)===quarter?series.rig.color:'#59867e';wires+=line(102,y,234,217,c,j===month);nodes+=node(102,y,months[j]+'  '+fmt(v),c,'rig:'+j,true)});
+wires+=line(234,217,380,217,series.rig.color,true);nodes+=node(234,217,'Permian',series.rig.color,'rig:'+month,false,true)}
+if(layer!=='rig'){
+Object.keys(series).slice(1).forEach((key,k)=>{const y=82+k*134,c=series[key].color;wires+=line(380,217,525,y,c,key===metric);nodes+=node(525,y,['Revenue','Income','Margin'][k],c,key+':'+quarter,true,true);
+series[key].data.forEach((v,j)=>{const yy=y-39+j*26;wires+=line(525,y,655,yy,c,j===quarter);nodes+=node(655,yy,'Q'+(j+1)+'  '+fmt(v)+(key==='margin'?'%':''),c,key+':'+j)})})}
+$('map').innerHTML=wires+'<circle cx="380" cy="217" r="29" fill="#ffb448" opacity=".06"/><circle cx="380" cy="217" r="15" fill="#ffb448" opacity=".2"/><circle cx="380" cy="217" r="7" fill="'+amber+'"/><text x="380" y="247" fill="'+amber+'" text-anchor="middle">OILFIELD SERVICES</text>'+nodes;
+$('title').textContent=s.name;$('scope').textContent=s.scope||'Halliburton · Completion and Production · Global';$('value').textContent=fmt(s.data[i]);$('unit').textContent=s.unit+' · '+(metric==='rig'?months[i]:'Q'+(i+1))+' 2025';
+const delta=s.data[i]-s.data[i-1];$('detail').textContent=i===0?'First observation in this archive.':'Change from previous '+(metric==='rig'?'month':'quarter')+'  '+(delta>0?'+':'')+fmt(delta)+(metric==='margin'?' pp':metric==='rig'?' rigs':' USD m');
+$('source').href=s.url||finance;
+const min=Math.min(...s.data),max=Math.max(...s.data),pts=s.data.map((v,j)=>[8+j*264/(s.data.length-1),57-42*(v-min)/(max-min||1)]);
+$('spark').innerHTML='<path d="M8 58H272" stroke="#39404a"/><polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+s.color+'" stroke-width="2"/><circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="4" fill="'+s.color+'"/>';
+$('quarters').innerHTML=revenue.map((_,j)=>'<button data-q="'+j+'" aria-pressed="'+(j===quarter)+'">Q'+(j+1)+'</button>').join('');
+$('cards').innerHTML=['rig','revenue','margin'].map(key=>{const a=series[key],j=key==='rig'?quarter*3+2:quarter;return '<button class="card" data-action="'+key+':'+j+'"><span>'+a.name+'</span><b style="color:'+a.color+'">'+fmt(a.data[j])+(key==='margin'?'%':'')+'</b><small>'+(key==='rig'?months[j]+' · rigs':key==='margin'?'Q'+(j+1):'USD m')+'</small></button>'}).join('')
+}
+function activate(el){const [key,index]=el.dataset.action.split(':');if($('layer').value!=='all')$('layer').value=key==='rig'?'rig':'fin';inspect(key,+index)}
+document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item)activate(item);if(e.target.dataset.q!==undefined){const q=+e.target.dataset.q;inspect(metric,metric==='rig'?q*3+2:q)}});
+$('map').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.action){e.preventDefault();const action=e.target.dataset.action;activate(e.target);$('map').querySelector('[data-action="'+action+'"]')?.focus()}});
+$('layer').onchange=()=>{const v=$('layer').value;if(v==='fin'&&metric==='rig')inspect('revenue',quarter);else if(v==='rig')inspect('rig',month);else render()};render();
+const canvas=$('network'),ctx=canvas.getContext('2d');
+const vertices=[],links=[];
+function vertex(label,x,y,color,r,parent,action){
+ const n={label,x,y,color,r,parent,action,dx:x,dy:y,phase:vertices.length*1.72};
+ vertices.push(n);if(parent)links.push([parent,n]);return n;
+}
+const core=vertex('OILFIELD SERVICES',0,0,'#ffb44d',10);
+const basinData=[
+ {name:'Permian',values:rig,color:'#65f2cc',slug:'permian'},
+ {name:'Eagle Ford',values:[49.2,52.5,53,52.8,51,49.2,49.2,48.8,52.2,54.2,51,48.8],color:'#72bdff',slug:'eagle-ford'},
+ {name:'Bakken',values:[34.2,33.2,33.2,33,32,31,31,30.2,29,30,29.2,29],color:'#cf9aff',slug:'bakken'}
+];
+const hubs=basinData.map((b,k)=>{
+ const y=(k-1)*126;
+ const hub=vertex(b.name,-180,y,b.color,8,core);
+ hub.basin=k;
+ b.values.forEach((v,j)=>{
+ const angle=(j-5.5)*.135;
+ const leaf=vertex(months[j]+' · '+fmt(v),-185-210*Math.cos(angle),y+67*Math.sin(angle)*1.5,b.color,2,hub);
+ leaf.observation=[k,j];
+ });
+ return hub;
+});
+const company=vertex('HALLIBURTON',174,18,'#f9b777',7,core);
+['revenue','profit','margin'].forEach((key,k)=>{
+ const a=(k-1)*.99,s=series[key];
+ const branch=vertex(['Revenue','Income','Margin'][k],company.x+125*Math.cos(a),company.y+125*Math.sin(a),s.color,5,company);
+ s.data.forEach((v,j)=>{const b=a+(j-1.5)*.30;vertex('Q'+(j+1)+' · '+fmt(v),branch.x+111*Math.cos(b),branch.y+111*Math.sin(b),s.color,3,branch,[key,j])})
+});
+let zoom=1,panX=0,panY=0,chosen=null,hover=null,drag=null,screen=[],W=0,H=0,fit=1;
+function resize(){W=canvas.clientWidth;H=canvas.clientHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=W*d;canvas.height=H*d;fit=Math.min(W/1000,H/575);ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){
+ const t=reduce?0:ms*.00038,scale=fit*zoom;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2+panX,H/2+panY);ctx.scale(scale,scale);
+ for(let i=0;i<380;i++){const x=((i*397)%1453)-720,y=((i*283)%857)-428;ctx.fillStyle=i%6?'#263037':'#536164';ctx.fillRect(x,y,1/scale,1/scale)}
+ const focus=hover||chosen;
+ for(const n of vertices){
+ const spread=chosen&&n.parent===chosen?1.27:1;
+ const tx=n.parent?n.parent.dx+(n.x-n.parent.x)*spread:n.x,ty=n.parent?n.parent.dy+(n.y-n.parent.y)*spread:n.y;
+ n.dx+=(tx-n.dx)*.1;n.dy+=(ty-n.dy)*.1;
+ n.fx=n.dx+Math.sin(t+n.phase)*2;n.fy=n.dy+Math.cos(t+n.phase)*2;
+ }
+ for(const [a,b] of links){
+ const hot=!focus||focus===a||focus===b||focus.parent===a;ctx.strokeStyle=b.color;ctx.globalAlpha=hot?.74:.18;
+ const cx=(a.fx+b.fx)/2,cy=(a.fy+b.fy)/2+(b.fx-a.fx)*.15;
+ for(let strand=-1;strand<=1;strand++){ctx.lineWidth=strand===0?1.3:.45;ctx.beginPath();ctx.moveTo(a.fx,a.fy);ctx.quadraticCurveTo(cx,cy+strand*9,b.fx,b.fy);ctx.stroke()}
+ const u=(t*.65+b.phase)%1;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc((1-u)**2*a.fx+2*u*(1-u)*cx+u*u*b.fx,(1-u)**2*a.fy+2*u*(1-u)*cy+u*u*b.fy,1.8,0,7);ctx.fill()
+ }
+ ctx.globalAlpha=1;screen=[];
+ for(const n of vertices){ctx.fillStyle=n.color;ctx.shadowColor=n.color;ctx.shadowBlur=n===core?30:10;ctx.beginPath();ctx.arc(n.fx,n.fy,n.r+(n===focus?2:0),0,7);ctx.fill();ctx.shadowBlur=0;
+ const show=(!n.action&&!n.observation)||zoom>1.3||n===focus||n.parent===chosen;
+ if(show){ctx.font=(n===core?'bold 13px':'11px')+' monospace';ctx.textAlign='center';const y=n.fy+(n===core?27:-12);const w=ctx.measureText(n.label).width;ctx.fillStyle='#0c1318';ctx.fillRect(n.fx-w/2-3,y-10,w+6,13);ctx.fillStyle=n.color;ctx.fillText(n.label,n.fx,y)}
+ screen.push({n,x:W/2+panX+n.fx*scale,y:H/2+panY+n.fy*scale})
+ }
+ ctx.restore();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+function hit(x,y){return screen.reduce((best,p)=>{const d=Math.hypot(p.x-x,p.y-y);return d<best.d?{d,n:p.n}:best},{d:18,n:null}).n}
+function coords(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+canvas.onpointerdown=e=>{const [x,y]=coords(e);drag={x,y,px:panX,py:panY};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{const [x,y]=coords(e);if(drag){panX=drag.px+x-drag.x;panY=drag.py+y-drag.y}else hover=hit(x,y)};
+canvas.onpointerup=e=>{const [x,y]=coords(e);if(drag&&Math.hypot(x-drag.x,y-drag.y)<6){chosen=hit(x,y);if(chosen){$('caption').textContent=chosen.label;if(chosen.observation){selectBasin(...chosen.observation)}else if(chosen.basin!==undefined){selectBasin(chosen.basin,period);zoom=1.5;panX=-chosen.dx*fit*zoom;panY=-chosen.dy*fit*zoom}else if(chosen.action){inspect(...chosen.action);$('caption').textContent=series[chosen.action[0]].name+' · '+chosen.label}else{zoom=chosen===core?1:1.55;panX=-chosen.dx*fit*zoom;panY=-chosen.dy*fit*zoom}}}drag=null};canvas.onpointercancel=()=>drag=null;canvas.onpointerleave=()=>hover=null;
+function magnify(mult,x=0,y=0){const next=Math.max(.5,Math.min(4,zoom*mult)),ratio=next/zoom;panX=x+(panX-x)*ratio;panY=y+(panY-y)*ratio;zoom=next}
+canvas.onwheel=e=>{e.preventDefault();const [x,y]=coords(e);magnify(Math.exp(-e.deltaY*.002),x-W/2,y-H/2)};
+$('plus').onclick=()=>magnify(1.3);$('minus').onclick=()=>magnify(1/1.3);$('reset').onclick=()=>{zoom=1;panX=panY=0;chosen=hover=null;$('caption').textContent='Drag to pan · select a node'};
+let period=0, timer=null, selectedBasin=0;
+function selectBasin(k,j){
+ selectedBasin=k; chosen=hubs[k];setMonth(j);
+ const b=basinData[k];
+ $('caption').replaceChildren(document.createTextNode(b.name+' · '+months[j]+' · '+fmt(b.values[j])+' rigs · '));
+ const a=document.createElement('a');a.textContent='Source';a.href='https://commovision.com/oil-gas/area/'+b.slug+'/';a.target='_blank';a.rel='noopener';$('caption').append(a);
+}
+function setMonth(j){
+ period=j;$('scrub').value=j;$('stamp').textContent=months[j]+' 2025';
+ $('basins').replaceChildren();
+ const changes=[];
+ basinData.forEach((b,k)=>{
+ const v=b.values[j],delta=v-b.values[Math.max(0,j-1)];
+ hubs[k].r=2*Math.sqrt(v);hubs[k].label=b.name+' · '+fmt(v);
+ for(const n of vertices)if(n.observation&&n.observation[0]===k)n.r=n.observation[1]===j?5:1.6;
+ const button=document.createElement('button');button.textContent=b.name+' '+fmt(v);button.setAttribute('aria-pressed',String(selectedBasin===k));button.onclick=()=>selectBasin(k,period);$('basins').append(button);
+ changes.push(b.name+' '+(delta>0?'+':'')+fmt(delta));
+ });
+ $('movements').textContent=j?changes.join('  /  ')+' rigs vs '+months[j-1]+'.':'January is the first month in the archive.';
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(timer){stop();return}if(period===11)selectBasin(selectedBasin,0);$('play').textContent='Pause';timer=setInterval(()=>{selectBasin(selectedBasin,period+1);if(period===11)stop()},1700)};
+$('scrub').oninput=e=>{stop();selectBasin(selectedBasin,+e.target.value)};
+setMonth(0);
+</script></html>
