@@ -2,12 +2,12 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petroscope · Basin Explorer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090c10;color:#e3e7ed;font:14px Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:1800px;margin:auto;padding:0 clamp(12px,3vw,54px) 25px}header,.row,.foot,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #30343c;padding:18px 0}header strong{letter-spacing:.18em;font:700 19px monospace}header i{display:inline-block;width:15px;height:15px;background:#ffb346;transform:rotate(45deg);margin-right:12px}.mono,small,button,select,.foot{font:12px ui-monospace,Menlo,monospace}.dim,small,.foot{color:#96a1af}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;margin:28px 0 7px}p{line-height:1.55}.intro{margin:0 0 22px;color:#a6aeb9}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,28%);gap:12px}.panel{border:1px solid #303640;background:#0d1117;border-radius:7px;overflow:hidden}.bar{padding:14px 18px;border-bottom:1px solid #2b3038}.tag{color:#ffc270}.stage{position:relative;background:radial-gradient(ellipse at 42% 52%,#1b1b20,transparent 58%),radial-gradient(#30343b 1px,transparent 1px);background-size:auto,16px 16px}.stage svg{width:100%;height:auto;display:block;min-height:320px}.edge{fill:none;stroke-width:1.25;opacity:.57}.pulse{fill:none;stroke-width:2;stroke-dasharray:3 160;animation:travel 6s linear infinite;opacity:.9;pointer-events:none}@keyframes travel{to{stroke-dashoffset:-326}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}g.node{cursor:pointer;outline:none}g.node:hover text,g.node:focus text{fill:white;text-decoration:underline}svg text{font:11px ui-monospace,Menlo,monospace}aside{padding:20px}aside h2{font-size:23px;margin:16px 0 4px}#value{font:500 clamp(30px,4vw,52px) ui-monospace,monospace;color:#ffd295;letter-spacing:-.07em;margin:16px 0 4px}#detail{color:#bbc4ce;min-height:46px}a{color:#94dbd0;text-underline-offset:4px}button,select{cursor:pointer;background:#131922;border:1px solid #39424f;border-radius:4px;color:#c5ceda;padding:8px}button[aria-pressed=true]{color:#ffcb80;border-color:#a47b44;background:#2c2319}button:hover,select:hover{border-color:#b5aba1}.time{padding:13px 18px;border-top:1px solid #2b3038;flex-wrap:wrap}.time div{display:flex;gap:6px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.card{padding:17px;text-align:left;background:#10151c}.card b{display:block;font:24px ui-monospace,monospace;margin:10px 0}.card span{color:#aab2bd}.foot{padding-top:17px;flex-wrap:wrap}.scroll{overflow:auto}#spark{width:100%;height:72px}details{margin-top:16px;color:#abb4bd}summary{cursor:pointer} @media(max-width:800px){.layout{grid-template-columns:1fr}.stage svg{min-width:640px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between;gap:8px}.card b{font-size:19px}.foot{font-size:11px}}
- .timeline{position:absolute;bottom:55px;left:18px;width:min(410px,calc(100% - 36px));padding:13px 15px;background:#0b141df2;border:1px solid #35444e;border-radius:7px}.timeline .row{margin-bottom:7px}.timeline input{flex:1;accent-color:#ffc074}.timeline output{font:13px monospace;color:#ffc074}.timeline details{margin-top:8px}.timeline p{margin:6px 0}.timeline #basins{display:flex;gap:4px}.timeline #basins button{flex:1}.controls{z-index:2}@media(max-width:600px){.readout{bottom:4px;padding:4px;font-size:11px}.timeline{bottom:35px}.web canvas{height:82%}} </style>
+ .timeline{position:absolute;bottom:55px;left:18px;width:min(410px,calc(100% - 36px));padding:13px 15px;background:#0b141df2;border:1px solid #35444e;border-radius:7px}.timeline .row{margin-bottom:7px}.timeline input{flex:1;accent-color:#ffc074}.timeline output{font:13px monospace;color:#ffc074}.timeline details{margin-top:8px}.timeline p{margin:6px 0}.timeline #basins{display:flex;gap:4px}.timeline #basins button{flex:1}.controls{z-index:2}@media(max-width:600px){.readout{bottom:4px;padding:4px;font-size:11px}.timeline{bottom:35px}.web canvas{height:82%}} .rig-table{width:100%;border-collapse:collapse;min-width:410px;font:14px ui-monospace,Menlo,monospace}.rig-table :is(td,th){border-bottom:1px solid #293540;padding:10px 12px;text-align:right}.rig-table :is(td,th):first-child{text-align:left}.rig-up{color:#65f2cc}.rig-down{color:#f48daf}.release-inbox{width:min(590px,calc(100% - 24px));max-height:80vh;overflow:auto;background:#111922;color:#e3e7ed;padding:20px}.release-inbox::backdrop{background:#02060ac4}.release-item{padding:10px 0;border-top:1px solid #34424a}.release-item p{margin:4px 0;color:#aab7bf}#reload-feed{margin-top:12px}</style>
 <style>
 body{margin:0}.web{background:radial-gradient(ellipse at 50% 45%,#102329 0%,#070b10 65%);position:relative;width:100%;height:100svh;min-height:470px;overflow:hidden}.web canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.hud,.readout,.controls{position:absolute;background:#0b1118e8;border:1px solid #334249;border-radius:6px;padding:12px 16px}.hud{top:18px;left:18px;pointer-events:none}.hud b{color:#ffbf62;letter-spacing:.17em}.hud small{display:block;margin-top:5px}.readout{bottom:18px;left:18px;max-width:70vw}.controls{top:18px;right:18px;padding:4px}.controls button{border:0}.web a{color:#99e3d3}@media(max-width:600px){.hud{top:8px;left:8px}.controls{top:8px;right:8px}.hud small{display:none}}
 </style>
-<div class="web"><canvas id="network" aria-label="Interactive network of Permian and Halliburton data"></canvas><div class="hud"><b>PETROSCOPE</b><small>BASIN EXPLORER · 2025</small></div><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Overview</button><button id="plus" aria-label="Zoom in">+</button></div><div class="timeline"><div class="row"><strong>Basin timeline</strong><output id="stamp"></output></div><div class="row"><button id="play">Play</button><input id="scrub" aria-label="Month of 2025" type="range" min="0" max="11" value="0"></div><div id="basins"></div><details id="changes"><summary>What changed?</summary><p id="movements"></p></details></div><div class="readout"><span id="caption">Drag to pan · select a node</span> <a href="#dashboard">Latest data ↓</a></div></div>
-<main id="dashboard"><section class="panel" style="padding:20px;margin-bottom:14px" id="latest"><h2>Latest weekly rig count</h2><div id="weekly-values" style="display:flex;flex-wrap:wrap;gap:12px"></div><p><small id="weekly-date"></small> · <a href="https://petroplanet.com/rig-count">Baker Hughes data via PetroPlanet</a></p><p><a href="https://www.halliburton.com/en/about-us/press-release/halliburton-announces-third-quarter-2026-results">Halliburton Q3 2026 results</a> · Completion and Production operating income: $457 million</p><small>The timeline below shows monthly averages. The weekly release reports Williston for the region that includes Bakken.</small></section><header><strong><i></i>PETROSCOPE</strong><small>US OILFIELD SERVICES</small></header><h1>Oilfield Services Atlas</h1><p class="intro">Permian Basin × Halliburton · Drilling activity and well completion economics</p>
+<div class="web"><canvas id="network" aria-label="Interactive network of Permian and Halliburton data"></canvas><div class="hud"><b>PETROSCOPE</b><small>BASIN EXPLORER · 2025</small></div><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Overview</button><button id="plus" aria-label="Zoom in">+</button></div><div class="timeline"><div class="row"><strong>Basin timeline</strong><output id="stamp"></output></div><div class="row"><button id="play">Play</button><input id="scrub" aria-label="Month of 2025" type="range" min="0" max="11" value="0"></div><div id="basins"></div><details id="changes"><summary>What changed?</summary><p id="movements"></p></details></div><div class="readout"><span id="caption">Drag to pan · select a node</span> <a href="#dashboard">Latest data ↓</a> <button id="map-inbox" type="button">Release inbox</button></div></div>
+<main id="dashboard"><section class="panel" style="padding:20px;margin-bottom:14px" id="latest"><div class="row"><h2>Latest weekly rig count</h2><button id="open-inbox" type="button">Release inbox <span id="release-count"></span></button></div><p><small id="weekly-date"></small> · <a href="https://petroplanet.com/rig-count">Baker Hughes data via PetroPlanet</a></p><div id="weekly-values" class="scroll"><table class="rig-table"><thead><tr><th scope="col">Basin / play</th><th scope="col">Active rigs</th><th scope="col">Week Δ</th><th scope="col">Year Δ</th></tr></thead><tbody id="rig-rows"></tbody></table></div><dialog class="release-inbox panel" id="inbox"><div class="row"><h2>Release inbox</h2><form method="dialog"><button>Close</button></form></div><p id="feed-status" role="status"></p><div id="release-list"></div><button id="reload-feed" type="button">Check for releases</button></dialog><p><a href="https://www.halliburton.com/en/about-us/press-release/halliburton-announces-third-quarter-2026-results">Halliburton Q3 2026 results</a> · Completion and Production operating income: $457 million</p><small>The timeline below shows monthly averages. The weekly release reports Williston for the region that includes Bakken.</small></section><header><strong><i></i>PETROSCOPE</strong><small>US OILFIELD SERVICES</small></header><h1>Oilfield Services Atlas</h1><p class="intro">Permian Basin × Halliburton · Drilling activity and well completion economics</p>
 <div class="layout"><section class="panel"><div class="bar row"><b>Network map</b><label><small>Layer </small><select id="layer"><option value="all">All data</option><option value="rig">Rigs</option><option value="fin">Financials</option></select></label></div><div class="stage scroll"><svg id="map" viewBox="0 0 780 435" aria-label="Interactive metric network"></svg></div><div class="row time"><small>PERIOD / 2025</small><div id="quarters"></div></div></section>
 <aside class="panel" aria-live="polite"><small class="tag">NODE INSPECTOR</small><h2 id="title"></h2><small id="scope"></small><div id="value"></div><small id="unit"></small><svg id="spark" viewBox="0 0 280 72" aria-label="Trend in 2025"></svg><p id="detail"></p><a id="source" target="_blank" rel="noopener">View source ↗</a></aside></div>
 <div class="cards" id="cards"></div><div class="foot"><span>● 2025 archive</span><span>Select a node to explore its values and source</span></div><details><summary>How to read the map</summary><p>The left branch shows monthly average active rig counts from Baker Hughes, grouped by CommoVision. The right branch shows global quarterly results for Halliburton’s Completion and Production segment. Operating margin equals operating income divided by revenue. The central node groups these series for comparison. Permian-specific revenue is unavailable in this dataset.</p></details><p><a href="https://www.sec.gov/edgar/browse/?CIK=45012">Halliburton filings · SEC EDGAR</a></p></main>
@@ -140,30 +140,66 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
 $('play').onclick=()=>{if(timer){stop();return}if(period===11)selectBasin(selectedBasin,0);$('play').textContent='Pause';timer=setInterval(()=>{selectBasin(selectedBasin,period+1);if(period===11)stop()},1700)};
 $('scrub').oninput=e=>{stop();selectBasin(selectedBasin,+e.target.value)};
 setMonth(0);
-const weeklySeed={"date":"2026-11-25","source":"https://petroplanet.com/rig-count","basins":{"Permian":{"rigs":277,"change":0},"Eagle Ford":{"rigs":50,"change":0},"Williston":{"rigs":35,"change":0}}};
-const weeklyNames=['Permian','Eagle Ford','Williston'];
-function renderWeekly(snapshot){
- const items=weeklyNames.map(name=>{
-  const { rigs,change }=snapshot.basins[name];
-  const card=document.createElement('div');
-  card.className='card panel';
-  const label=document.createElement('span');
-  label.textContent=name;
-  const value=document.createElement('b');
-  value.textContent=rigs+' rigs';
-  const delta=document.createElement('small');
-  delta.textContent=change===0?'Unchanged vs previous release':(change>0?'+':'')+change+' vs previous release';
-  card.append(label,value,delta);
-  return card;
+
+const weeklySeed={"basins":{"Eagle Ford":{"change":0,"rigs":50,"yoy":11},"Permian":{"change":0,"rigs":277,"yoy":26},"Williston":{"change":0,"rigs":35,"yoy":6},"Haynesville":{"rigs":54,"change":-1,"yoy":13},"Granite Wash":{"rigs":23,"change":0,"yoy":11},"Marcellus":{"rigs":23,"change":0,"yoy":-1},"Cana Woodford":{"rigs":18,"change":0,"yoy":1},"Utica":{"rigs":10,"change":0,"yoy":-4},"DJ-Niobrara":{"rigs":9,"change":0,"yoy":0},"Barnett":{"rigs":2,"change":0,"yoy":0},"Ardmore Woodford":{"rigs":1,"change":-2,"yoy":0}},"date":"2026-11-25","source":"https://petroplanet.com/rig-count","history":[]};
+const sourceLink='https://petroplanet.com/rig-count';
+let weekly=weeklySeed;
+const deltaText=value=>Number.isSafeInteger(value)?(value>0?'+'+value:String(value)):'—';
+function validRelease(value){
+ return /^\d{4}-\d{2}-\d{2}$/.test(value?.date)&&Object.keys(weeklySeed.basins).every(name=>{
+   const row=value.basins?.[name];
+   return Number.isSafeInteger(row?.rigs)&&row.rigs>=0&&Number.isSafeInteger(row.change);
  });
- $('weekly-values').replaceChildren(...items);
- $('weekly-date').textContent='Week ending '+snapshot.date;
 }
-renderWeekly(weeklySeed);
-fetch('https://raw.githubusercontent.com/krotvlad72/petroscope/main/data/weekly-rigs.json',{cache:'no-store'})
- .then(response=>{if(!response.ok)throw Error('Rig data unavailable');return response.json()})
- .then(snapshot=>{
-  if(/^\d{4}-\d{2}-\d{2}$/.test(snapshot.date)&&snapshot.date>=weeklySeed.date&&weeklyNames.every(name=>Number.isSafeInteger(snapshot.basins?.[name]?.rigs)&&snapshot.basins[name].rigs>=0&&Number.isSafeInteger(snapshot.basins[name].change)))renderWeekly(snapshot);
- })
- .catch(()=>{});
+function renderWeekly(){
+ const counts=Object.entries(weekly.basins).sort((a,b)=>b[1].rigs-a[1].rigs||a[0].localeCompare(b[0]));
+ $('rig-rows').replaceChildren(...counts.map(([name,row])=>{
+   const tr=document.createElement('tr');
+   [name,row.rigs,deltaText(row.change),deltaText(row.yoy)].forEach((value,i)=>{
+     const td=document.createElement('td');
+     td.textContent=value;
+     if(i>=2)td.className=Number(value)>0?'rig-up':Number(value)<0?'rig-down':'';
+     tr.append(td);
+   });
+   return tr;
+ }));
+ $('weekly-date').textContent='Week ending '+weekly.date;
+ const previous=Array.isArray(weekly.history)?weekly.history.filter(r=>validRelease(r)&&r.date<weekly.date):[];
+ const releases=[weekly,...new Map(previous.map(r=>[r.date,r])).values()].sort((a,b)=>b.date.localeCompare(a.date));
+ $('release-count').textContent='('+releases.length+')';
+ $('release-list').replaceChildren(...releases.map((release,i)=>{
+   const article=document.createElement('article');
+   article.className='release-item';
+   const title=document.createElement('strong');
+   title.textContent='Week ending '+release.date+(i===0?' · Latest':'');
+   const summary=document.createElement('p');
+   const moves=Object.entries(release.basins).filter(([,row])=>row.change!==0).sort((a,b)=>Math.abs(b[1].change)-Math.abs(a[1].change));
+   summary.textContent=moves.length?moves.map(([name,row])=>name+' '+deltaText(row.change)).join(' · '):'No changes across the tracked plays.';
+   const link=document.createElement('a');
+   link.href=sourceLink;link.textContent='View source';link.target='_blank';link.rel='noopener';
+   article.append(title,summary,link);
+   return article;
+ }));
+}
+async function refreshWeekly(){
+ const button=$('reload-feed');
+ if(button.disabled)return;
+ button.disabled=true;$('feed-status').textContent='Checking the feed…';
+ try{
+   const response=await fetch('https://raw.githubusercontent.com/krotvlad72/petroscope/main/data/weekly-rigs.json',{cache:'no-store'});
+   if(!response.ok)throw Error('Feed unavailable');
+   const next=await response.json();
+   if(!validRelease(next)||next.date<weekly.date)throw Error('Incomplete or older release');
+   weekly=next;renderWeekly();
+   $('feed-status').textContent='Feed checked at '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.';
+ }catch{
+   $('feed-status').textContent='Showing the last complete release available to this page.';
+ }finally{button.disabled=false}
+}
+function openInbox(){$('inbox').showModal();refreshWeekly()}
+$('open-inbox').onclick=openInbox;
+$('map-inbox').onclick=openInbox;
+$('reload-feed').onclick=refreshWeekly;
+renderWeekly();
+refreshWeekly();
 </script></html>

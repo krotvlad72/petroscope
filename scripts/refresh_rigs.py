@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 SOURCE = "https://petroplanet.com/rig-count"
 OUTPUT = Path("data/weekly-rigs.json")
-BASINS = ("Permian", "Eagle Ford", "Williston")
+BASINS = ["Eagle Ford","Permian","Williston","Haynesville","Granite Wash","Marcellus","Cana Woodford","Utica","DJ-Niobrara","Barnett","Ardmore Woodford"]
 
 
 class Page(HTMLParser):
@@ -39,6 +39,11 @@ class Page(HTMLParser):
             self.row = None
 
 
+def parse_delta(value):
+    value = value.strip().lower().replace("−", "-")
+    return 0 if value in ("unch", "unchanged", "flat") else int(value)
+
+
 def snapshot(html):
     page = Page()
     page.feed(html)
@@ -50,11 +55,10 @@ def snapshot(html):
     basins = {}
     for row in page.rows:
         if len(row) >= 4 and row[0] in BASINS:
-            change = row[2].strip().lower().replace("−", "-")
             rigs = int(row[1].replace(",", ""))
             if rigs < 0:
                 raise ValueError("Invalid rig count")
-            basins[row[0]] = {"rigs": rigs, "change": 0 if change in ("unch", "unchanged", "flat") else int(change)}
+            basins[row[0]] = {"rigs": rigs, "change": parse_delta(row[2]), "yoy": parse_delta(row[3])}
     if set(basins) != set(BASINS):
         raise ValueError("Incomplete basin table")
     return {"date": date, "source": SOURCE, "basins": basins}
@@ -67,6 +71,10 @@ def main():
     old = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     if new["date"] < old.get("date", ""):
         raise ValueError("Upstream data moved backward")
+    history = {entry["date"]: entry for entry in old.get("history", [])}
+    if old and new["date"] > old["date"]:
+        history[old["date"]] = {key: old[key] for key in ("date", "source", "basins")}
+    new["history"] = [history[date] for date in sorted(history, reverse=True)[:11]]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(new, indent=2, sort_keys=True) + "\n")
 

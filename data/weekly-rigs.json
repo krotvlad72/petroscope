@@ -2,17 +2,61 @@
   "basins": {
     "Eagle Ford": {
       "change": 0,
-      "rigs": 50
+      "rigs": 50,
+      "yoy": 11
     },
     "Permian": {
       "change": 0,
-      "rigs": 277
+      "rigs": 277,
+      "yoy": 26
     },
     "Williston": {
       "change": 0,
-      "rigs": 35
+      "rigs": 35,
+      "yoy": 6
+    },
+    "Haynesville": {
+      "rigs": 54,
+      "change": -1,
+      "yoy": 13
+    },
+    "Granite Wash": {
+      "rigs": 23,
+      "change": 0,
+      "yoy": 11
+    },
+    "Marcellus": {
+      "rigs": 23,
+      "change": 0,
+      "yoy": -1
+    },
+    "Cana Woodford": {
+      "rigs": 18,
+      "change": 0,
+      "yoy": 1
+    },
+    "Utica": {
+      "rigs": 10,
+      "change": 0,
+      "yoy": -4
+    },
+    "DJ-Niobrara": {
+      "rigs": 9,
+      "change": 0,
+      "yoy": 0
+    },
+    "Barnett": {
+      "rigs": 2,
+      "change": 0,
+      "yoy": 0
+    },
+    "Ardmore Woodford": {
+      "rigs": 1,
+      "change": -2,
+      "yoy": 0
     }
   },
   "date": "2026-11-25",
-  "source": "https://petroplanet.com/rig-count"
+  "source": "https://petroplanet.com/rig-count",
+  "history": []
 }
