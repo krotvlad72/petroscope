@@ -8,32 +8,32 @@
     "Barnett": {
       "change": 0,
       "rigs": 2,
-      "yoy": 0
+      "yoy": 1
     },
     "Cana Woodford": {
-      "change": -1,
-      "rigs": 18,
-      "yoy": 1
+      "change": 1,
+      "rigs": 19,
+      "yoy": 2
     },
     "DJ-Niobrara": {
       "change": 0,
       "rigs": 9,
-      "yoy": 1
+      "yoy": 2
     },
     "Eagle Ford": {
-      "change": -1,
+      "change": 0,
       "rigs": 49,
       "yoy": 10
     },
     "Granite Wash": {
       "change": 0,
       "rigs": 24,
-      "yoy": 10
+      "yoy": 9
     },
     "Haynesville": {
-      "change": 0,
-      "rigs": 54,
-      "yoy": 9
+      "change": -1,
+      "rigs": 53,
+      "yoy": 11
     },
     "Marcellus": {
       "change": 0,
@@ -43,7 +43,7 @@
     "Permian": {
       "change": 0,
       "rigs": 278,
-      "yoy": 29
+      "yoy": 32
     },
     "Utica": {
       "change": 0,
@@ -56,8 +56,69 @@
       "yoy": 6
     }
   },
-  "date": "2026-12-11",
+  "date": "2026-12-18",
   "history": [
+    {
+      "basins": {
+        "Ardmore Woodford": {
+          "change": 0,
+          "rigs": 1,
+          "yoy": -3
+        },
+        "Barnett": {
+          "change": 0,
+          "rigs": 2,
+          "yoy": 0
+        },
+        "Cana Woodford": {
+          "change": -1,
+          "rigs": 18,
+          "yoy": 1
+        },
+        "DJ-Niobrara": {
+          "change": 0,
+          "rigs": 9,
+          "yoy": 1
+        },
+        "Eagle Ford": {
+          "change": -1,
+          "rigs": 49,
+          "yoy": 10
+        },
+        "Granite Wash": {
+          "change": 0,
+          "rigs": 24,
+          "yoy": 10
+        },
+        "Haynesville": {
+          "change": 0,
+          "rigs": 54,
+          "yoy": 9
+        },
+        "Marcellus": {
+          "change": 0,
+          "rigs": 23,
+          "yoy": -1
+        },
+        "Permian": {
+          "change": 0,
+          "rigs": 278,
+          "yoy": 29
+        },
+        "Utica": {
+          "change": 0,
+          "rigs": 10,
+          "yoy": -5
+        },
+        "Williston": {
+          "change": 0,
+          "rigs": 35,
+          "yoy": 6
+        }
+      },
+      "date": "2026-12-11",
+      "source": "https://petroplanet.com/rig-count"
+    },
     {
       "basins": {
         "Ardmore Woodford": {
